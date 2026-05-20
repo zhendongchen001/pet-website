@@ -1,0 +1,20 @@
+{
+  "name": "Pet Health Tracker",
+  "short_name": "Pet Health",
+  "description": "记录毛孩子的每一天 — 宠物健康记录应用。支持日常记录、医疗追踪、月历统计、语音输入、成就系统。",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFF8F0",
+  "theme_color": "#FFF8F0",
+  "lang": "zh-CN",
+  "categories": ["health", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23FFF8F0' width='100' height='100' rx='22'/><text x='50' y='64' text-anchor='middle' font-size='48'>🐾</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFF8F0">
+<title>Pet Health</title>
+<style>
+/* ========================================
+   ALL STYLES — Self-contained, no CDN
+   ======================================== */
+:root {
+  /* ── Apple iOS System Colors (Light) ── */
+  --bgPrimary:   #F2F2F7;
+  --bgSecondary: #FFFFFF;
+  --bgTertiary:  #F2F2F7;
+  --bgGlass:     rgba(242,242,247,0.82);
+  --inputBg:     #F2F2F7;
+  --btnSecBg:    #E8E8ED;
+
+  /* Brand — warm orange inspired by iOS Orange #FF9500 */
+  --orangeBg:    #FFF2E5;
+  --orange:      #FF9F45;
+  --orangeDark:  #E6862E;
+  --orangeLight: #FFF7F0;
+
+  /* Functional — Apple system colors softened */
+  --green:   #30B058;
+  --red:     #FF453A;
+  --blue:    #0A84FF;
+  --purple:  #AF52DE;
+  --gold:    #FF9F0A;
+
+  /* Text — Apple's semantic text colors */
+  --textPrimary:   #1D1D1F;
+  --textSecondary: #6E6E73;
+  --textTertiary:  #AEAEB2;
+  --textInverse:   #FFFFFF;
+  --textAccent:    #FF9F45;
+
+  /* Border / Separator */
+  --separator:     #E5E5EA;
+  --separatorOpaque: #D1D1D6;
+
+  /* Shadows — Apple's layered elevation */
+  --shadowSm: 0 0.5px 1.5px rgba(0,0,0,.04), 0 0.5px 0.5px rgba(0,0,0,.02);
+  --shadowMd: 0 2px 8px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadowLg: 0 8px 32px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.04);
+  --shadowHover: 0 1px 4px rgba(0,0,0,.08), 0 0 0 0.5px rgba(0,0,0,.03);
+
+  /* Radius */
+  --radiusXs:   7px;
+  --radiusSm:   10px;
+  --radiusMd:   14px;
+  --radiusLg:   18px;
+  --radiusXl:   22px;
+  --radiusFull: 9999px;
+
+  /* Animation — Apple spring + ease */
+  --spring:  cubic-bezier(0.22, 1.1, 0.36, 1);
+  --easeOut: cubic-bezier(0.16, 1, 0.3, 1);
+  --durFast:   150ms;
+  --durNormal: 250ms;
+  --durSlow:   400ms;
+
+  /* Typography */
+  --fontStack: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+
+  /* Layout */
+  --maxW:      480px;
+  --headerH:   52px;
+  --safeBottom: env(safe-area-inset-bottom, 16px);
+  --safeTop:    env(safe-area-inset-top, 0px);
+}
+
+/* prefers-reduced-motion: respect user setting */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--fontStack);color:var(--textPrimary);background:var(--bgPrimary);line-height:1.47;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;min-height:100vh;min-height:100dvh}
+input,textarea,button,select{font-family:inherit;font-size:inherit;color:inherit;-webkit-appearance:none;appearance:none}
+button{cursor:pointer;border:none;background:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+img{max-width:100%;display:block}
+ul,ol{list-style:none}a{text-decoration:none;color:inherit}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px;border-radius:var(--radiusSm)}
+:focus:not(:focus-visible){outline:none}
+
+#app{max-width:var(--maxW);margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bgPrimary);position:relative}
+
+/* ── Header: iOS frosted glass ── */
+#app-header{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;height:var(--headerH);padding:0 16px;padding-top:calc(var(--safeTop) + 2px);background:var(--bgGlass);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-bottom:0.5px solid var(--separator)}
+#header-title{font-size:17px;font-weight:620;color:var(--textPrimary);letter-spacing:-.01em;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+#header-actions{display:flex;gap:4px;margin-left:auto}
+#header-actions .btn-icon{color:var(--orange)}
+
+.btn-icon{display:flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;min-height:34px;border-radius:50%;color:var(--textPrimary);transition:all var(--durFast) var(--easeOut);flex-shrink:0}
+.btn-icon:hover{background:rgba(0,0,0,.04)}
+.btn-icon:active{background:rgba(0,0,0,.08);transform:scale(.9)}
+.btn-icon svg{width:20px;height:20px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 18px;border-radius:var(--radiusFull);font-weight:510;font-size:14px;letter-spacing:-.01em;transition:all var(--durFast) var(--easeOut);white-space:nowrap;min-height:40px}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadowHover)}
+.btn:active{transform:scale(.955);box-shadow:var(--shadowSm)}
+.btn:disabled{opacity:.4;pointer-events:none;filter:grayscale(.3)}
+.btn-p{background:var(--orange);color:var(--textInverse)}
+.btn-p:hover{background:#FFB366}
+.btn-p:active{background:var(--orangeDark)}
+.btn-s{background:var(--btnSecBg);color:var(--textPrimary)}
+.btn-s:hover{background:#DCDCE0}
+.btn-s:active{background:var(--separator)}
+.btn-d{background:var(--red);color:var(--textInverse)}
+.btn-d:hover{background:#FF5B52}
+.btn-d:active{background:#E0352B}
+.btn-sm{padding:5px 12px;font-size:12px;min-height:30px;border-radius:var(--radiusFull)}
+.btn-lg{padding:13px 26px;font-size:16px;min-height:48px}
+
+#app-content{flex:1;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,16px)}
+.view{flex:1;display:flex;flex-direction:column;padding:20px 16px;animation:ve .38s var(--spring)}
+.view.hidden{display:none}
+@keyframes ve{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 32px;text-align:center}
+.empty-state.small{padding:32px;min-height:160px}
+.empty-icon-wrap{width:88px;height:88px;border-radius:24px;background:var(--orangeBg);display:flex;align-items:center;justify-content:center;margin-bottom:20px;animation:float 3.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.empty-icon-wrap svg{width:44px;height:44px;color:var(--orange)}
+.empty-text{font-size:18px;font-weight:620;color:var(--textPrimary);margin-bottom:6px;letter-spacing:-.01em}
+.empty-sub{font-size:14px;color:var(--textSecondary);margin-bottom:28px}
+
+.pet-list{display:flex;flex-direction:column;gap:10px}
+.pet-card{display:flex;align-items:center;gap:16px;padding:16px;background:var(--bgSecondary);border-radius:var(--radiusLg);box-shadow:var(--shadowSm);cursor:pointer;transition:all var(--durFast) var(--easeOut);animation:si .45s var(--spring) both}
+.pet-card:hover{transform:translateY(-2px);box-shadow:var(--shadowMd)}
+.pet-card:active{transform:scale(.975);box-shadow:var(--shadowSm)}
+.pet-card:nth-child(1){animation-delay:0ms}
+.pet-card:nth-child(2){animation-delay:70ms}
+.pet-card:nth-child(3){animation-delay:130ms}
+.pet-card:nth-child(4){animation-delay:180ms}
+.pet-card:nth-child(5){animation-delay:220ms}
+@keyframes si{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.pet-card-avatar{width:52px;height:52px;min-width:52px;border-radius:var(--radiusSm);background:var(--orangeBg);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--orange)}
+.pet-card-avatar img{width:100%;height:100%;object-fit:cover}
+.pet-card-info{flex:1;min-width:0}
+.pet-card-name{font-size:16px;font-weight:600;color:var(--textPrimary);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pet-card-meta{font-size:13px;color:var(--textSecondary);display:flex;gap:6px;align-items:center}
+
+.pet-profile{display:flex;align-items:center;gap:16px;padding:20px 0 0}
+.pet-avatar-lg{width:72px;height:72px;min-width:72px;border-radius:20px;background:var(--orangeBg);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--orange)}
+.pet-avatar-lg img{width:100%;height:100%;object-fit:cover}
+.pet-info-text{flex:1;min-width:0}
+.pet-info-text h2{font-size:22px;font-weight:700;color:var(--textPrimary);margin-bottom:4px}
+.pet-meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--textSecondary)}
+
+.tabs{display:flex;background:rgba(0,0,0,.02);border-radius:var(--radiusSm);padding:2px;margin-bottom:16px}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px;font-size:13px;font-weight:510;color:var(--textSecondary);border-radius:7px;transition:all var(--durFast) var(--easeOut);min-height:34px}
+.tab:hover{color:var(--textPrimary)}
+.tab.active{background:var(--bgSecondary);color:var(--textPrimary);box-shadow:var(--shadowSm)}
+.tab-content{flex:1;display:flex;flex-direction:column;gap:16px}
+.tab-content.hidden{display:none}
+
+.date-selector{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 0}
+.date-display{font-size:15px;font-weight:600;color:var(--textPrimary);min-width:150px;text-align:center;cursor:pointer;padding:8px 12px;border-radius:50px;transition:background var(--durFast) var(--easeOut)}
+.date-display:active{background:var(--beige)}
+.btn-date-nav,.btn-date-today{width:34px;height:34px;border-radius:50%;background:var(--bgSecondary);box-shadow:var(--shadowSm)}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-card{background:var(--bgSecondary);border-radius:var(--radiusMd);padding:14px 10px;text-align:center;box-shadow:var(--shadowSm);transition:all var(--durFast) var(--easeOut);cursor:default}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadowMd)}
+.stat-card:active{transform:scale(.96)}
+.stat-card .stat-icon{font-size:24px;margin-bottom:4px}
+.stat-card .stat-value{font-size:20px;font-weight:620;color:var(--textPrimary);letter-spacing:-.02em}
+.stat-card .stat-label{font-size:11px;font-weight:500;color:var(--textSecondary);margin-top:2px;text-transform:none}
+
+.quick-actions{display:flex;gap:8px;overflow-x:auto;padding:8px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.quick-actions::-webkit-scrollbar{display:none}
+.quick-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 18px;background:var(--bgSecondary);border-radius:var(--radiusLg);box-shadow:var(--shadowSm);min-width:72px;min-height:72px;transition:all var(--durFast) var(--easeOut);flex-shrink:0;position:relative;overflow:visible;cursor:pointer}
+.quick-btn:hover{transform:translateY(-3px);box-shadow:var(--shadowMd)}
+.quick-btn:active{transform:scale(.88);box-shadow:var(--shadowSm)}
+.quick-icon{font-size:28px;line-height:1;transition:transform var(--durFast) var(--spring)}
+.quick-btn:hover .quick-icon{transform:scale(1.1)}
+.quick-btn:active .quick-icon{transform:scale(1.25)}
+.quick-label{font-size:11px;font-weight:510;color:var(--textSecondary)}
+.quick-btn .pop-emoji{position:absolute;font-size:24px;pointer-events:none;animation:pu .7s var(--easeOut) forwards}
+@keyframes pu{0%{opacity:1;transform:translateY(0) scale(.6)}30%{opacity:1;transform:translateY(-16px) scale(1.4)}100%{opacity:0;transform:translateY(-48px) scale(1.8)}}
+
+.quick-actions{display:flex;gap:8px;overflow-x:auto;padding:8px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.quick-actions::-webkit-scrollbar{display:none}
+.quick-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 16px;background:var(--bgSecondary);border-radius:var(--radiusLg);box-shadow:var(--shadowSm);min-width:68px;min-height:68px;transition:all var(--durNormal) var(--spring);flex-shrink:0;border:1px solid var(--separator);position:relative;overflow:visible}
+.quick-btn:active{transform:scale(.85);box-shadow:var(--shadowMd);border-color:var(--orange)}
+.quick-icon{font-size:26px;line-height:1;transition:transform var(--durNormal) var(--spring)}
+.quick-btn:active .quick-icon{transform:scale(1.2)}
+.quick-label{font-size:11px;font-weight:500;color:var(--textSecondary)}
+.quick-btn .pop-emoji{position:absolute;font-size:24px;pointer-events:none;animation:pu .7s var(--easeOut) forwards}
+@keyframes pu{0%{opacity:1;transform:translateY(0) scale(.6)}30%{opacity:1;transform:translateY(-16px) scale(1.4)}100%{opacity:0;transform:translateY(-48px) scale(1.8)}}
+
+.section-header{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.section-header h3{font-size:14px;font-weight:600;color:var(--textPrimary)}
+
+.records-list{display:flex;flex-direction:column;gap:6px}
+.record-item{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bgSecondary);border-radius:var(--radiusMd);box-shadow:var(--shadowSm);cursor:pointer;transition:all var(--durFast) var(--easeOut);animation:ri .35s var(--spring) both}
+@keyframes ri{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+.record-item:hover{transform:translateX(2px);box-shadow:var(--shadowMd)}
+.record-item:active{transform:scale(.975)}
+.record-type-icon{font-size:22px;width:40px;height:40px;min-width:40px;display:flex;align-items:center;justify-content:center;background:var(--beige);border-radius:var(--radiusSm)}
+.record-info{flex:1;min-width:0}
+.record-type-name{font-size:13px;font-weight:600}
+.record-time{font-size:11px;color:var(--textSecondary);display:flex;align-items:center;gap:4px}
+.record-notes-preview{font-size:11px;color:var(--textTertiary);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.record-count{font-size:13px;font-weight:600;color:var(--textSecondary)}
+.record-empty{text-align:center;padding:32px;color:var(--textTertiary);font-size:13px}
+
+.medical-timeline{display:flex;flex-direction:column;gap:12px;position:relative}
+.medical-card{position:relative;padding:16px;background:var(--bgSecondary);border-radius:var(--radiusLg);box-shadow:var(--shadowSm);margin-left:20px;transition:all var(--durFast) var(--easeOut);animation:mci .4s var(--spring) both}
+.medical-card:hover{transform:translateY(-2px);box-shadow:var(--shadowMd)}
+@keyframes mci{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.medical-card::before{content:'';position:absolute;left:-24px;top:22px;width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 3px var(--orangeBg)}
+.medical-card::after{content:'';position:absolute;left:-20px;top:32px;width:1.5px;height:calc(100% + 12px);background:var(--separator)}
+.medical-card:last-child::after{display:none}
+.medical-card-date{font-size:12px;font-weight:600;color:var(--orange)}
+.medical-card-hospital{font-size:15px;font-weight:600;margin-bottom:4px;letter-spacing:-.01em}
+.medical-card-doctor{font-size:12px;color:var(--textSecondary);margin-bottom:8px}
+.medical-card-detail{font-size:12px;color:var(--textSecondary);line-height:1.55;margin-bottom:6px}
+.medical-card-detail strong{color:var(--textPrimary);font-weight:510}
+.medical-card-photos{display:flex;gap:6px;overflow-x:auto;padding:4px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.medical-card-photos::-webkit-scrollbar{display:none}
+.medical-card-photo{width:64px;height:64px;border-radius:var(--radiusXs);overflow:hidden;flex-shrink:0;cursor:pointer;outline:2px solid transparent;outline-offset:-1px;transition:all var(--durFast) var(--easeOut)}
+.medical-card-photo:hover{outline-color:var(--orange);transform:scale(1.04)}
+.medical-card-photo:active{transform:scale(.96)}
+.medical-card-photo img{width:100%;height:100%;object-fit:cover}
+.medical-card-actions{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+
+.calendar-header{display:flex;align-items:center;justify-content:space-between;padding:8px 0 12px}
+.calendar-header h2{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.calendar-weekdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;font-weight:600;color:var(--textSecondary);padding:8px 0 10px;border-bottom:2px solid var(--separator);margin-bottom:6px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:2px 0}
+.calendar-day{aspect-ratio:.9;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;border-radius:var(--radiusSm);font-size:15px;font-weight:510;color:var(--textPrimary);cursor:pointer;padding:7px 3px 3px;gap:2px;min-height:48px;transition:all var(--durFast) var(--easeOut);position:relative;background:var(--bgSecondary);box-shadow:var(--shadowSm)}
+.calendar-day:hover{transform:translateY(-1px);box-shadow:var(--shadowMd)}
+.calendar-day:active{transform:scale(.93);background:var(--orangeBg)}
+.calendar-day.other-month{color:var(--textTertiary);background:transparent;box-shadow:none;pointer-events:none}
+.calendar-day.other-month:hover{transform:none;box-shadow:none}
+.calendar-day.today{font-weight:680;background:var(--orangeBg);box-shadow:0 0 0 1px var(--orange),var(--shadowMd)}
+.calendar-day.today .day-num{color:var(--orange)}
+.calendar-day .day-num{line-height:1;margin-bottom:1px}
+.calendar-day .day-badges{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;max-width:100%}
+.calendar-day .day-badge{font-size:11px;font-weight:700;padding:1px 5px;border-radius:10px;line-height:1.3;white-space:nowrap;color:var(--textInverse)}
+.day-badge.eat{background:var(--orange)}.day-badge.drink{background:var(--blue)}
+.day-badge.poop{background:var(--green)}.day-badge.pee{background:var(--purple)}
+.day-badge.med{background:var(--red)}.day-badge.snack{background:var(--gold)}
+.calendar-day .day-note-dot{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--orange);opacity:.8}
+.calendar-day.has-notes{/* subtle indicator handled by day-note-dot */}
+
+/* Calendar day notes panel */
+#cal-day-notes{background:var(--bgSecondary);border-radius:var(--radiusLg);padding:16px;margin-top:12px;box-shadow:var(--shadowMd);animation:cdni var(--durNormal) var(--spring);display:none}
+#cal-day-notes.show{display:block}
+@keyframes cdni{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+#cal-day-notes h4{font-size:15px;font-weight:700;margin-bottom:10px;color:var(--orangeDark)}
+#cal-day-notes .cal-note-item{display:flex;align-items:flex-start;gap:8px;padding:6px 0;font-size:13px;color:var(--textSecondary);border-bottom:1px solid var(--separator)}
+#cal-day-notes .cal-note-item:last-child{border-bottom:none}
+#cal-day-notes .cal-note-icon{font-size:16px;flex-shrink:0;width:22px;text-align:center}
+#cal-day-notes .cal-note-text{flex:1;line-height:1.4}
+#cal-day-notes .cal-note-time{font-size:11px;color:var(--textTertiary)}
+
+.modal{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.modal.hidden{display:none}
+.modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.28);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fi var(--durNormal) var(--easeOut)}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.modal-content{position:relative;width:100%;max-width:var(--maxW);max-height:90vh;max-height:90dvh;background:var(--bgSecondary);border-radius:var(--radiusXl) var(--radiusXl) 0 0;display:flex;flex-direction:column;overflow:hidden;padding-bottom:var(--safeBottom);animation:su .38s var(--spring)}
+@keyframes su{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:translateY(0)}}
+.modal-confirm{max-height:none;width:calc(100% - 40px);border-radius:var(--radiusXl);margin-bottom:40px}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:0.5px solid var(--separator)}
+.modal-header h2{font-size:17px;font-weight:620;letter-spacing:-.01em}
+.modal-body{flex:1;overflow-y:auto;padding:20px;-webkit-overflow-scrolling:touch}
+.modal-footer{display:flex;gap:10px;padding:14px 20px;border-top:0.5px solid var(--separator);justify-content:flex-end}
+
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--textSecondary);margin-bottom:6px;text-transform:none;letter-spacing:0}
+.form-input{width:100%;padding:11px 14px;font-size:16px;background:var(--inputBg);border:0.5px solid var(--separator);border-radius:var(--radiusSm);color:var(--textPrimary);transition:all var(--durFast) var(--easeOut)}
+.form-input:focus{outline:none;border-color:var(--orange);background:var(--bgSecondary);box-shadow:0 0 0 3px rgba(255,159,69,.15)}
+.form-input::placeholder{color:var(--textTertiary)}
+.form-input:focus{outline:none;border-color:var(--orange);background:var(--bgSecondary);box-shadow:0 0 0 3px var(--orangeBg)}
+.form-input::placeholder{color:var(--textTertiary)}
+.form-textarea{resize:vertical;min-height:60px;line-height:1.6}
+.photo-preview{width:100px;height:100px;border-radius:20px;background:var(--inputBg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;overflow:hidden;border:2px dashed var(--separatorOpaque);transition:all var(--durFast) var(--easeOut);color:var(--textTertiary);font-size:12px;margin:0 auto}
+.photo-preview:active{border-color:var(--orange);background:var(--orangeBg)}
+.photo-preview.has-photo{border:2px solid var(--separator);padding:0}
+.photo-preview img{width:100%;height:100%;object-fit:cover}
+.photo-preview.has-photo svg,.photo-preview.has-photo span{display:none}
+.hidden-input{position:absolute;width:0;height:0;opacity:0;pointer-events:none}
+
+.medical-photos{display:flex;gap:8px;flex-wrap:wrap}
+.medical-photo-add{width:68px;height:68px;border-radius:var(--radiusSm);background:var(--inputBg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;border:2px dashed var(--separatorOpaque);font-size:11px;color:var(--textTertiary)}
+.medical-photo-add:active{border-color:var(--orange);background:var(--orangeBg)}
+.medical-photo-thumb{width:68px;height:68px;border-radius:var(--radiusSm);overflow:hidden;position:relative;border:2px solid var(--separator)}
+.medical-photo-thumb img{width:100%;height:100%;object-fit:cover}
+.medical-photo-remove{position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;background:var(--red);color:var(--textInverse);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer}
+
+.image-viewer{position:relative;width:100%;max-width:480px;display:flex;align-items:center;justify-content:center;padding:32px}
+.image-viewer img{max-width:100%;max-height:80vh;object-fit:contain;border-radius:var(--radiusMd)}
+.image-close{position:absolute;top:16px;right:16px;color:var(--textInverse);background:rgba(255,255,255,.15);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);width:40px;height:40px;border-radius:50%}
+
+.achievement-toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);z-index:300;background:var(--bgSecondary);border-radius:var(--radiusLg);padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.12);display:flex;align-items:center;gap:12px;animation:at .5s ease,at2 .5s ease 2.5s forwards;max-width:300px;border:1px solid var(--separator)}
+@keyframes at{from{opacity:0;transform:translateX(-50%) translateY(-30px) scale(.85)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+@keyframes at2{from{opacity:1;transform:translateX(-50%) translateY(0)}to{opacity:0;transform:translateX(-50%) translateY(-30px)}}
+.achievement-icon{font-size:32px;animation:achBounce .6s var(--spring)}
+@keyframes achBounce{0%{transform:scale(0)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
+.achievement-info h4{font-size:14px;font-weight:700;margin-bottom:3px}
+.achievement-info p{font-size:12px;color:var(--textSecondary)}
+
+.confetti-particle{position:fixed;z-index:350;pointer-events:none;font-size:20px;animation:cf 1.8s var(--easeOut) forwards}
+@keyframes cf{0%{opacity:1;transform:translateY(0) rotate(0deg) scale(1)}30%{opacity:1;transform:translateY(-30px) rotate(180deg) scale(1.2)}100%{opacity:0;transform:translateY(105vh) rotate(900deg) scale(.3)}}
+
+.hidden{display:none!important}
+.text-center{text-align:center}
+.mb2{margin-bottom:8px}
+
+@media(min-width:481px){#app{border-left:1px solid var(--separator);border-right:1px solid var(--separator);box-shadow:0 16px 40px rgba(0,0,0,.1)}.modal-content{border-radius:20px;margin-bottom:24px;max-height:85vh}}
+@media(max-width:374px){.stats-grid{grid-template-columns:repeat(2,1fr)}.quick-btn{padding:8px 12px;min-width:56px}}
+::selection{background:var(--orangeBg);color:var(--textPrimary)}
+@supports(-webkit-touch-callout:none){input,textarea,select{font-size:16px}}
+
+/* inline SVG icon sizing */
+.ico-s{width:18px;height:18px}.ico-m{width:22px;height:22px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header id="app-header">
+  <button id="btn-back" class="btn-icon hidden" aria-label="返回"><svg class="ico-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+  <h1 id="header-title">我的宠物</h1>
+  <div id="header-actions">
+    <button id="btn-header-add" class="btn-icon" aria-label="添加宠物"><svg class="ico-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+    <button id="btn-header-calendar" class="btn-icon hidden" aria-label="月历"><svg class="ico-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
+  </div>
+</header>
+
+<main id="app-content">
+  <!-- HOME -->
+  <section id="view-home" class="view">
+    <div id="pet-list" class="pet-list hidden"></div>
+    <div id="empty-state" class="empty-state">
+      <div class="empty-icon-wrap"><svg class="ico-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+      <p class="empty-text">还没有宠物陪伴你哦～</p>
+      <p class="empty-sub">点击下方按钮添加你的毛孩子吧 🐾</p>
+      <button class="btn btn-p btn-lg" id="btn-empty-add">
+        <svg class="ico-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>添加宠物</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- PET DETAIL -->
+  <section id="view-pet-detail" class="view hidden">
+    <div class="pet-profile">
+      <div class="pet-avatar-lg" id="pet-avatar-lg"><svg class="ico-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 3c-2.5 0-4.5 2-4.5 4.5v1.2c-1.5.8-2.5 2.4-2.5 4.3v2c0 .6.4 1 1 1h12c.6 0 1-.4 1-1v-2c0-1.9-1-3.5-2.5-4.3V7.5C16.5 5 14.5 3 12 3z"/><circle cx="9" cy="10" r="1.5"/><circle cx="15" cy="10" r="1.5"/></svg></div>
+      <div class="pet-info-text">
+        <h2 id="pet-detail-name"></h2>
+        <div class="pet-meta"><span id="pet-detail-age"></span><span>·</span><span id="pet-detail-weight"></span></div>
+      </div>
+      <button class="btn-icon" id="btn-edit-pet" aria-label="编辑"><svg class="ico-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    </div>
+
+    <nav class="tabs" id="tabs-nav">
+      <button class="tab active" data-tab="daily"><svg class="ico-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span>日常记录</span></button>
+      <button class="tab" data-tab="medical"><svg class="ico-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>医疗记录</span></button>
+    </nav>
+
+    <div id="tab-daily" class="tab-content">
+      <div class="date-selector">
+        <button class="btn-icon btn-date-nav" id="btn-prev-day"><svg class="ico-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="date-display" id="date-display-daily"></div>
+        <button class="btn-icon btn-date-nav" id="btn-next-day"><svg class="ico-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <button class="btn-icon btn-date-today" id="btn-today"><svg class="ico-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
+      </div>
+      <div id="health-insights"></div>
+      <div class="stats-grid" id="daily-stats"></div>
+      <div class="quick-actions" id="quick-actions">
+        <button class="quick-btn" data-type="eat"><span class="quick-icon">🍽️</span><span class="quick-label">吃饭</span></button>
+        <button class="quick-btn" data-type="drink"><span class="quick-icon">💧</span><span class="quick-label">喝水</span></button>
+        <button class="quick-btn" data-type="poop"><span class="quick-icon">💩</span><span class="quick-label">大便</span></button>
+        <button class="quick-btn" data-type="pee"><span class="quick-icon">🚽</span><span class="quick-label">小便</span></button>
+        <button class="quick-btn" data-type="medicine"><span class="quick-icon">💊</span><span class="quick-label">吃药</span></button>
+        <button class="quick-btn" data-type="snack"><span class="quick-icon">🍪</span><span class="quick-label">零食</span></button>
+      </div>
+      <div class="section-header"><h3>今日记录</h3></div>
+      <div id="daily-records-list" class="records-list"></div>
+    </div>
+
+    <div id="tab-medical" class="tab-content hidden">
+      <div class="section-header"><h3>医疗记录</h3><button class="btn btn-sm btn-p" id="btn-add-medical"><svg class="ico-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>新增</span></button></div>
+      <div id="medical-records-list" class="medical-timeline"></div>
+      <div id="medical-empty" class="empty-state small"><svg class="ico-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><p>暂无医疗记录</p></div>
+    </div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section id="view-calendar" class="view hidden">
+    <div class="calendar-header">
+      <button class="btn-icon" id="btn-cal-prev-month"><svg class="ico-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <h2 id="calendar-month-title"></h2>
+      <button class="btn-icon" id="btn-cal-next-month"><svg class="ico-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+    <div class="calendar-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+    <div id="calendar-grid" class="calendar-grid"></div>
+    <div id="cal-day-notes"></div>
+  </section>
+</main>
+
+</div><!-- /#app -->
+
+<!-- MODALS -->
+<div id="modal-pet" class="modal hidden">
+  <div class="modal-backdrop"></div>
+  <div class="modal-content">
+    <div class="modal-header"><h2 id="modal-pet-title">添加宠物</h2><button class="btn-icon modal-close"><svg class="ico-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <div class="form-group text-center">
+        <label class="form-label">头像照片</label>
+        <div class="photo-upload"><div class="photo-preview" id="pet-photo-preview"><svg class="ico-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>点击拍照或上传</span></div></div>
+        <input type="file" id="input-pet-photo" accept="image/*" capture="environment" class="hidden-input">
+      </div>
+      <div class="form-group"><label class="form-label" for="input-pet-name">名字</label><input type="text" id="input-pet-name" class="form-input" placeholder="输入宠物名字" maxlength="30"></div>
+      <div class="form-group"><label class="form-label" for="input-pet-birthday">生日</label><input type="date" id="input-pet-birthday" class="form-input"></div>
+      <div class="form-group"><label class="form-label" for="input-pet-weight">体重 (kg)</label><input type="number" id="input-pet-weight" class="form-input" placeholder="0.0" step="0.1" min="0"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-d hidden" id="btn-pet-delete"><svg class="ico-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg><span>删除</span></button>
+      <button class="btn btn-p" id="btn-pet-save"><span>保存</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-record" class="modal hidden">
+  <div class="modal-backdrop"></div>
+  <div class="modal-content">
+    <div class="modal-header"><h2 id="modal-record-title">记录详情</h2><button class="btn-icon modal-close"><svg class="ico-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label" for="input-record-date">日期</label><input type="date" id="input-record-date" class="form-input"></div>
+      <div class="form-group"><label class="form-label" for="input-record-time">时间</label><input type="time" id="input-record-time" class="form-input"></div>
+      <div class="form-group"><label class="form-label" for="input-record-count">次数</label><input type="number" id="input-record-count" class="form-input" value="1" min="1" max="99"></div>
+      <div class="form-group"><label class="form-label" for="input-record-notes">备注</label><textarea id="input-record-notes" class="form-input form-textarea" rows="3" placeholder="添加备注..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-s" id="btn-record-delete"><svg class="ico-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span>删除</span></button>
+      <button class="btn btn-p" id="btn-record-save"><span>保存</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-medical" class="modal hidden">
+  <div class="modal-backdrop"></div>
+  <div class="modal-content">
+    <div class="modal-header"><h2 id="modal-medical-title">添加医疗记录</h2><button class="btn-icon modal-close"><svg class="ico-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label" for="input-medical-date">就医日期</label><input type="date" id="input-medical-date" class="form-input"></div>
+      <div class="form-group"><label class="form-label" for="input-medical-hospital">医院名称</label><input type="text" id="input-medical-hospital" class="form-input" placeholder="输入医院名称"></div>
+      <div class="form-group"><label class="form-label" for="input-medical-doctor">医生名称</label><input type="text" id="input-medical-doctor" class="form-input" placeholder="输入医生名称"></div>
+      <div class="form-group"><label class="form-label" for="input-medical-symptoms">症状</label><textarea id="input-medical-symptoms" class="form-input form-textarea" rows="2" placeholder="描述症状..."></textarea></div>
+      <div class="form-group"><label class="form-label" for="input-medical-diagnosis">诊断结果</label><textarea id="input-medical-diagnosis" class="form-input form-textarea" rows="2" placeholder="诊断结果..."></textarea></div>
+      <div class="form-group"><label class="form-label" for="input-medical-medication">药物</label><input type="text" id="input-medical-medication" class="form-input" placeholder="药物名称和用量"></div>
+      <div class="form-group"><label class="form-label" for="input-medical-notes">备注</label><textarea id="input-medical-notes" class="form-input form-textarea" rows="2" placeholder="其他备注..."></textarea></div>
+      <div class="form-group"><label class="form-label">病例照片</label><div class="medical-photos" id="medical-photos-container"><div class="medical-photo-add" id="btn-add-med-photo"><svg class="ico-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>添加照片</span></div></div><input type="file" id="input-medical-photo" accept="image/*" capture="environment" class="hidden-input" multiple></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-d hidden" id="btn-medical-delete"><svg class="ico-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span>删除</span></button>
+      <button class="btn btn-p" id="btn-medical-save"><span>保存</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-image" class="modal hidden">
+  <div class="modal-backdrop" style="background:rgba(0,0,0,.85)"></div>
+  <div class="image-viewer">
+    <button class="btn-icon image-close"><svg class="ico-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <img id="image-viewer-img" src="" alt="预览">
+  </div>
+</div>
+
+<div id="modal-confirm" class="modal hidden">
+  <div class="modal-backdrop"></div>
+  <div class="modal-content modal-confirm">
+    <div class="modal-body"><p id="confirm-message"></p></div>
+    <div class="modal-footer">
+      <button class="btn btn-s" id="btn-confirm-cancel">取消</button>
+      <button class="btn btn-d" id="btn-confirm-ok">确认</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========================================
+   ALL JAVASCRIPT — Self-contained, no CDN
+   ======================================== */
+(function(){
+'use strict';
+
+// ─── IndexedDB ────────────────────────────
+const DB_NAME='PetHealthDB', DB_VER=2;
+class PetDB {
+  constructor(){ this.db=null; this.ready=this._init(); }
+  _init(){ return new Promise((resolve,reject)=>{
+    const r=indexedDB.open(DB_NAME,DB_VER);
+    r.onupgradeneeded=e=>{
+      const d=e.target.result,ov=e.oldVersion;
+      if(ov<1){
+        if(!d.objectStoreNames.contains('pets')){ const s=d.createObjectStore('pets',{keyPath:'id',autoIncrement:true}); s.createIndex('createdAt','createdAt'); }
+        if(!d.objectStoreNames.contains('dailyRecords')){ const s=d.createObjectStore('dailyRecords',{keyPath:'id',autoIncrement:true}); s.createIndex('petDate',['petId','date']); s.createIndex('petDateTime',['petId','date','time']); }
+        if(!d.objectStoreNames.contains('medicalRecords')){ const s=d.createObjectStore('medicalRecords',{keyPath:'id',autoIncrement:true}); s.createIndex('petId','petId'); s.createIndex('petDate',['petId','date']); }
+      }
+      if(ov<2){
+        if(!d.objectStoreNames.contains('achievements')) d.createObjectStore('achievements',{keyPath:'id'});
+        if(!d.objectStoreNames.contains('settings')) d.createObjectStore('settings',{keyPath:'key'});
+      }
+    };
+    r.onsuccess=e=>{ this.db=e.target.result; resolve(this.db); };
+    r.onerror=e=>{ console.error('DB:',e.target.error); reject(e.target.error); };
+  });}
+  _tx(s,m='readonly'){ return this.db.transaction(s,m).objectStore(s); }
+  _p(req){ return new Promise((resolve,reject)=>{ req.onsuccess=()=>resolve(req.result); req.onerror=e=>reject(e.target.error); }); }
+  async add(s,d){ await this.ready; return this._p(this._tx(s,'readwrite').add(d)); }
+  async put(s,d){ await this.ready; return this._p(this._tx(s,'readwrite').put(d)); }
+  async get(s,id){ await this.ready; return this._p(this._tx(s).get(id)); }
+  async getAll(s,q){ await this.ready; const st=this._tx(s); return this._p(q?st.getAll(q):st.getAll()); }
+  async del(s,id){ await this.ready; return this._p(this._tx(s,'readwrite').delete(id)); }
+  async getByIdx(s,idx,q){ await this.ready; return this._p(this._tx(s).index(idx).getAll(q)); }
+  async getByRange(s,idx,rng){ await this.ready; return this._p(this._tx(s).index(idx).getAll(rng)); }
+  async count(s,q){ await this.ready; const st=this._tx(s); return this._p(q?st.count(q):st.count()); }
+
+  async getPets(){ return this.getAll('pets'); }
+  async getPet(id){ return this.get('pets',id); }
+  async addPet(d){ return this.add('pets',d); }
+  async updatePet(d){ return this.put('pets',d); }
+  async deletePet(id){ return this.del('pets',id); }
+
+  async getDailyRecords(pid,ds){ await this.ready; return this.getByRange('dailyRecords','petDateTime',IDBKeyRange.bound([pid,ds,''], [pid,ds,'￿'])); }
+  async getMonthRecords(pid,y,m){ await this.ready; const ms=String(m+1).padStart(2,'0'); return this.getByRange('dailyRecords','petDate',IDBKeyRange.bound([pid,`${y}-${ms}-01`], [pid,`${y}-${ms}-31`])); }
+  async addDailyRecord(d){ return this.add('dailyRecords',{...d,createdAt:new Date().toISOString()}); }
+  async updateDailyRecord(d){ return this.put('dailyRecords',{...d,updatedAt:new Date().toISOString()}); }
+  async deleteDailyRecord(id){ return this.del('dailyRecords',id); }
+
+  async getMedicalRecords(pid){ return this.getByIdx('medicalRecords','petId',pid); }
+  async getMedicalRecord(id){ return this.get('medicalRecords',id); }
+  async addMedicalRecord(d){ return this.add('medicalRecords',{...d,createdAt:new Date().toISOString()}); }
+  async updateMedicalRecord(d){ return this.put('medicalRecords',{...d,updatedAt:new Date().toISOString()}); }
+  async deleteMedicalRecord(id){ return this.del('medicalRecords',id); }
+
+  async isAchievementUnlocked(id){ return !!(await this.get('achievements',id)); }
+  async unlockAchievement(d){ return this.put('achievements',d); }
+  async getSetting(k){ const r=await this.get('settings',k); return r?.value; }
+  async setSetting(k,v){ return this.put('settings',{key:k,value:v}); }
+}
+const DB=new PetDB();
+
+// ─── State ────────────────────────────────
+const S={ view:'home', petId:null, date:null, calY:null, calM:null, edRec:null, edMed:null, medPhotos:[], confirmCb:null };
+
+// ─── DOM refs ─────────────────────────────
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const E={
+  hdr:$('#app-header'), hTitle:$('#header-title'), btnBack:$('#btn-back'), btnAdd:$('#btn-header-add'), btnCal:$('#btn-header-calendar'),
+  vHome:$('#view-home'), vDetail:$('#view-pet-detail'), vCal:$('#view-calendar'),
+  petList:$('#pet-list'), empty:$('#empty-state'),
+  pAvLg:$('#pet-avatar-lg'), pName:$('#pet-detail-name'), pAge:$('#pet-detail-age'), pWt:$('#pet-detail-weight'), btnEdit:$('#btn-edit-pet'),
+  tabD:$('#tab-daily'), tabM:$('#tab-medical'),
+  dDisp:$('#date-display-daily'), btnPrev:$('#btn-prev-day'), btnNext:$('#btn-next-day'), btnToday:$('#btn-today'),
+  dStats:$('#daily-stats'), qAct:$('#quick-actions'), dRecs:$('#daily-records-list'),
+  medList:$('#medical-records-list'), medEmp:$('#medical-empty'), btnAddMed:$('#btn-add-medical'),
+  calT:$('#calendar-month-title'), calG:$('#calendar-grid'), btnCalP:$('#btn-cal-prev-month'), btnCalN:$('#btn-cal-next-month'),
+  mPet:$('#modal-pet'), mRec:$('#modal-record'), mMed:$('#modal-medical'), mImg:$('#modal-image'), mCfm:$('#modal-confirm'), imgV:$('#image-viewer-img'), cfmMsg:$('#confirm-message'),
+  ppPrev:$('#pet-photo-preview'), inpPPhoto:$('#input-pet-photo'), inpPName:$('#input-pet-name'), inpPBday:$('#input-pet-birthday'), inpPWt:$('#input-pet-weight'), btnPSave:$('#btn-pet-save'), btnPDel:$('#btn-pet-delete'), mPTitle:$('#modal-pet-title'),
+  inpRDate:$('#input-record-date'), inpRTime:$('#input-record-time'), inpRCnt:$('#input-record-count'), inpRNotes:$('#input-record-notes'), btnRSave:$('#btn-record-save'), btnRDel:$('#btn-record-delete'), mRTitle:$('#modal-record-title'),
+  inpMDate:$('#input-medical-date'), inpMHosp:$('#input-medical-hospital'), inpMDoc:$('#input-medical-doctor'), inpMSymp:$('#input-medical-symptoms'), inpMDiag:$('#input-medical-diagnosis'), inpMMed:$('#input-medical-medication'), inpMNotes:$('#input-medical-notes'), medPhotosC:$('#medical-photos-container'), inpMPhoto:$('#input-medical-photo'), btnMSave:$('#btn-medical-save'), btnMDel:$('#btn-medical-delete'), mMTitle:$('#modal-medical-title'),
+  btnCfc:$('#btn-confirm-cancel'), btnCfo:$('#btn-confirm-ok')
+};
+
+const RT={ eat:{n:'吃饭',e:'🍽️'},drink:{n:'喝水',e:'💧'},poop:{n:'大便',e:'💩'},pee:{n:'小便',e:'🚽'},medicine:{n:'吃药',e:'💊'},snack:{n:'零食',e:'🍪'} };
+const ACH={ first_record:{t:'第一次记录',d:'完成第一条日常记录！',e:'🌟'},daily_streak_3:{t:'三天打卡',d:'连续记录3天！',e:'🔥'},daily_streak_7:{t:'一周全勤',d:'连续记录7天！',e:'🏆'},pet_added:{t:'新的家人',d:'添加了第一只宠物',e:'🐾'},first_medical:{t:'第一次就诊',d:'记录了第一次医疗记录',e:'🏥'} };
+
+// ─── Utils ─────────────────────────────────
+function fDate(d){ const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${dd}`; }
+function fDisp(ds){ const[y,m,d]=ds.split('-'),dt=new Date(+y,+m-1,+d),wd=['周日','周一','周二','周三','周四','周五','周六'],t=fDate(new Date()),ye=fDate(new Date(Date.now()-864e5)),pf=ds===t?'今天 · ':ds===ye?'昨天 · ':''; return `${pf}${+m}月${+d}日 ${wd[dt.getDay()]}`; }
+function cAge(bd){ if(!bd)return'--'; const b=new Date(bd),n=new Date(); let y=n.getFullYear()-b.getFullYear(),mo=n.getMonth()-b.getMonth(); if(mo<0){y--;mo+=12;} if(y>0)return`${y}岁${mo}个月`; if(mo>0)return`${mo}个月`; return`${Math.max(1,Math.floor((n-b)/864e5))}天`; }
+function esc(s){ const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+function compImg(file,mW,q){ return new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=e=>{ const img=new Image(); img.onload=()=>{ const c=document.createElement('canvas'); let w=img.width,h=img.height; if(w>mW){h=h*mW/w;w=mW;} c.width=w;c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); resolve(c.toDataURL('image/jpeg',q)); }; img.onerror=reject; img.src=e.target.result; }; r.onerror=reject; r.readAsDataURL(file); }); }
+
+// ─── Modals ────────────────────────────────
+function oM(el){ el.classList.remove('hidden'); document.body.style.overflow='hidden'; }
+function cM(el){ el.classList.add('hidden'); document.body.style.overflow=''; }
+function cAM(){ $$('.modal').forEach(m=>m.classList.add('hidden')); document.body.style.overflow=''; S.edRec=null; S.edMed=null; S.medPhotos=[]; }
+function cfm(msg){ return new Promise(resolve=>{ E.cfmMsg.textContent=msg; S.confirmCb=resolve; oM(E.mCfm); }); }
+
+// ─── Navigation ────────────────────────────
+async function nav(view,params={}){
+  S.view=view; E.vHome.classList.add('hidden'); E.vDetail.classList.add('hidden'); E.vCal.classList.add('hidden'); E.btnBack.classList.add('hidden'); E.btnCal.classList.add('hidden');
+  hideCalNotes();
+  switch(view){
+    case'home':E.vHome.classList.remove('hidden');E.hTitle.textContent='我的宠物';await rPL();break;
+    case'pet-detail':E.vDetail.classList.remove('hidden');E.btnBack.classList.remove('hidden');E.btnCal.classList.remove('hidden');S.petId=params.petId;await lPD(params.petId);break;
+    case'calendar':E.vCal.classList.remove('hidden');E.btnBack.classList.remove('hidden');E.hTitle.textContent='月历统计';S.calY=new Date().getFullYear();S.calM=new Date().getMonth();await rCal();break;
+  }
+}
+async function goBack(){ if(S.view!=='home')await nav('home'); }
+
+// ─── Pet CRUD ──────────────────────────────
+async function rPL(){
+  const pets=await DB.getPets();
+  if(!pets.length){ E.petList.classList.add('hidden');E.empty.classList.remove('hidden');return; }
+  E.petList.classList.remove('hidden');E.empty.classList.add('hidden');
+  E.petList.innerHTML=pets.map(p=>{
+    const ph=p.photo?`<img src="${p.photo}" alt="${esc(p.name)}">`:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/></svg>';
+    return`<div class="pet-card" data-pid="${p.id}"><div class="pet-card-avatar">${ph}</div><div class="pet-card-info"><div class="pet-card-name">${esc(p.name)}</div><div class="pet-card-meta"><span>${cAge(p.birthday)}</span><span>·</span><span>${p.weight?p.weight+' kg':'-- kg'}</span></div></div></div>`;
+  }).join('');
+}
+async function lPD(pid){
+  const p=await DB.getPet(pid); if(!p){await nav('home');return;}
+  E.pName.textContent=p.name; E.pAge.textContent=cAge(p.birthday); E.pWt.textContent=p.weight?p.weight+' kg':'-- kg'; E.hTitle.textContent=p.name;
+  E.pAvLg.innerHTML=p.photo?`<img src="${p.photo}" alt="${esc(p.name)}">`:'<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/></svg>';
+  S.date=fDate(new Date()); swTab('daily');
+}
+function showAddPet(){ rPF(); E.mPTitle.textContent='添加宠物'; E.btnPDel.classList.add('hidden'); oM(E.mPet); }
+async function showEditPet(id){
+  const p=await DB.getPet(id); if(!p)return;
+  rPF(); E.mPTitle.textContent='编辑宠物'; E.btnPDel.classList.remove('hidden');
+  E.inpPName.value=p.name||'';E.inpPBday.value=p.birthday||'';E.inpPWt.value=p.weight||'';
+  if(p.photo){E.ppPrev.innerHTML=`<img src="${p.photo}" alt="">`;E.ppPrev.classList.add('has-photo');}
+  E.btnPSave.dataset.pid=id;E.btnPDel.dataset.pid=id; oM(E.mPet);
+}
+function rPF(){ E.inpPName.value='';E.inpPBday.value='';E.inpPWt.value='';E.ppPrev.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg><span>点击拍照或上传</span>';E.ppPrev.classList.remove('has-photo');E.inpPPhoto.value='';E.btnPSave.dataset.pid='';E.btnPDel.dataset.pid=''; }
+async function savePet(){
+  const nm=E.inpPName.value.trim(); if(!nm){alert('请输入宠物名字');return;}
+  const bd=E.inpPBday.value; if(!bd){alert('请选择生日');return;}
+  const d={name:nm,birthday:bd,weight:parseFloat(E.inpPWt.value)||0,photo:E.ppPrev.classList.contains('has-photo')?E.ppPrev.querySelector('img')?.src||'':'',updatedAt:new Date().toISOString()};
+  const pid=E.btnPSave.dataset.pid, isEdit=!!pid;
+  try{if(isEdit){d.id=+pid;await DB.updatePet(d);}else await DB.addPet(d);}catch(e){console.error(e);alert('保存失败，请重试');return;}
+  cM(E.mPet);
+  if(isEdit&&S.view==='pet-detail')await lPD(+pid);else await nav('home');
+  if(!isEdit) achk('pet_added');
+}
+async function deletePet(){
+  const pid=+E.btnPDel.dataset.pid; if(!pid)return;
+  if(!await cfm('确定要删除吗？所有记录也会被删除。'))return;
+  await DB.deletePet(pid);
+  const drs=await DB.getByRange('dailyRecords','petDate',IDBKeyRange.bound([pid,''], [pid,'￿']));
+  for(const r of drs)await DB.deleteDailyRecord(r.id);
+  const mrs=await DB.getMedicalRecords(pid);
+  for(const r of mrs)await DB.deleteMedicalRecord(r.id);
+  cM(E.mPet); await nav('home');
+}
+
+// ─── Tabs ──────────────────────────────────
+function swTab(name){
+  $$('.tab').forEach(t=>t.classList.remove('active'));E.tabD.classList.add('hidden');E.tabM.classList.add('hidden');
+  const btn=$(`.tab[data-tab="${name}"]`); if(btn)btn.classList.add('active');
+  if(name==='daily'){E.tabD.classList.remove('hidden');rDT();}else{E.tabM.classList.remove('hidden');rMT();}
+}
+
+// ─── Daily Records ─────────────────────────
+async function rDT(){
+  const ds=S.date||fDate(new Date()); E.dDisp.textContent=fDisp(ds);
+  const today=fDate(new Date()); E.btnNext.style.opacity=ds>=today?'0.3':'1'; E.btnNext.style.pointerEvents=ds>=today?'none':'';
+  const recs=await DB.getDailyRecords(S.petId,ds); rDS(recs); rRL(recs);
+}
+function rDS(recs){ const st={eat:0,drink:0,poop:0,pee:0,medicine:0,snack:0}; recs.forEach(r=>{if(st[r.type]!==undefined)st[r.type]+=(r.count||1);});
+  const c=[['eat','吃饭','🍽️','eat'],['drink','喝水','💧','drink'],['poop','大便','💩','poop'],['pee','小便','🚽','pee'],['medicine','吃药','💊','med'],['snack','零食','🍪','snack']];
+  E.dStats.innerHTML=c.map(([k,lb,ic,cl])=>`<div class="stat-card ${cl}"><div class="stat-icon">${ic}</div><div class="stat-value">${st[k]}</div><div class="stat-label">${lb}</div></div>`).join(''); }
+function rRL(recs){
+  if(!recs.length){E.dRecs.innerHTML='<div class="record-empty">今天还没有记录哦～<br>点击上方按钮快速记录吧 ✨</div>';return;}
+  recs.sort((a,b)=>b.time.localeCompare(a.time));
+  E.dRecs.innerHTML=recs.map((r,i)=>{ const t=RT[r.type]||{n:r.type,e:'📝'};
+    return`<div class="record-item" data-rid="${r.id}" style="animation-delay:${i*40}ms"><div class="record-type-icon">${t.e}</div><div class="record-info"><div class="record-type-name">${t.n}</div><div class="record-time">${r.time}</div>${r.notes?`<div class="record-notes-preview">${esc(r.notes)}</div>`:''}</div><div class="record-count">×${r.count||1}</div></div>`;
+  }).join(''); }
+async function addQR(type){
+  const now=new Date();
+  await DB.addDailyRecord({petId:S.petId,date:S.date||fDate(now),time:`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,type,count:1,notes:''});
+  spawnPop(type); rDT(); achk('first_record'); await chkStreak();
+}
+async function openRec(id){
+  const r=await DB.get('dailyRecords',id); if(!r)return;
+  S.edRec=id; E.mRTitle.textContent=RT[r.type]?.n||'记录详情';
+  E.inpRDate.value=r.date;E.inpRTime.value=r.time;E.inpRCnt.value=r.count||1;E.inpRNotes.value=r.notes||'';
+  E.btnRDel.classList.remove('hidden'); oM(E.mRec);
+}
+async function saveRec(){
+  if(!S.edRec)return; const r=await DB.get('dailyRecords',S.edRec); if(!r)return;
+  r.date=E.inpRDate.value;r.time=E.inpRTime.value;r.count=+E.inpRCnt.value||1;r.notes=E.inpRNotes.value.trim();
+  await DB.updateDailyRecord(r);cM(E.mRec);S.edRec=null;rDT();
+}
+async function delRec(){
+  if(!S.edRec)return; if(!await cfm('确定删除这条记录？'))return;
+  await DB.deleteDailyRecord(S.edRec);cM(E.mRec);S.edRec=null;rDT();
+}
+
+// ─── Calendar ──────────────────────────────
+async function rCal(){
+  const y=S.calY,m=S.calM; E.calT.textContent=`${y}年${m+1}月`;
+  const recs=await DB.getMonthRecords(S.petId,y,m);
+  // Group by date: counts + notes
+  const by={}; recs.forEach(r=>{if(!by[r.date])by[r.date]={cnt:{eat:0,drink:0,poop:0,pee:0,medicine:0,snack:0},notes:[]}; by[r.date].cnt[r.type]=(by[r.date].cnt[r.type]||0)+(r.count||1); if(r.notes)by[r.date].notes.push({type:r.type,time:r.time,notes:r.notes});});
+  const fd=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),pDim=new Date(y,m,0).getDate(),today=fDate(new Date());
+  let h=''; for(let i=fd-1;i>=0;i--)h+=`<div class="calendar-day other-month"><span class="day-num">${pDim-i}</span></div>`;
+  for(let d=1;d<=dim;d++){ const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,dd=by[ds],isT=ds===today; let badges='',noteDot='',noteCls='';
+    if(dd){ const types=[['eat','🍽️','eat'],['drink','💧','drink'],['poop','💩','poop'],['pee','🚽','pee'],['medicine','💊','med'],['snack','🍪','snack']];
+      types.forEach(([k,emo,cl])=>{ if(dd.cnt[k]>0)badges+=`<span class="day-badge ${cl}">${emo}${dd.cnt[k]}</span>`; });
+      if(dd.notes.length>0){noteDot='<span class="day-note-dot"></span>';noteCls=' has-notes';}
+    }
+    h+=`<div class="calendar-day${isT?' today':''}${noteCls}" data-date="${ds}" data-notes="${dd&&dd.notes.length?1:0}"><span class="day-num">${d}</span><div class="day-badges">${badges}</div>${noteDot}</div>`;
+  }
+  const rem=(fd+dim)%7; if(rem)for(let d=1;d<=7-rem;d++)h+=`<div class="calendar-day other-month"><span class="day-num">${d}</span></div>`;
+  E.calG.innerHTML=h; E.calG._by=by; // store by-date data for notes panel
+  // Hide notes panel on month change
+  const np=document.getElementById('cal-day-notes'); if(np)np.classList.remove('show');
+}
+function showCalNotes(ds){
+  const by=E.calG._by; if(!by||!by[ds])return;
+  const dd=by[ds]; if(!dd.notes.length)return;
+  const np=document.getElementById('cal-day-notes'); if(!np)return;
+  const dateLabel=`${ds.slice(5,7)}月${ds.slice(8,10)}日`;
+  let items=''; dd.notes.forEach(n=>{ const t=RT[n.type]; items+=`<div class="cal-note-item"><span class="cal-note-icon">${t?t.e:'📝'}</span><div class="cal-note-text">${esc(n.notes)}<div class="cal-note-time">${n.time} · ${t?t.n:n.type}</div></div></div>`; });
+  np.innerHTML=`<h4>📝 ${dateLabel} 笔记</h4>${items}`; np.classList.add('show');
+}
+function hideCalNotes(){ const np=document.getElementById('cal-day-notes'); if(np)np.classList.remove('show'); }
+function goDate(ds){ S.date=ds; nav('pet-detail',{petId:S.petId}); setTimeout(()=>swTab('daily'),100); }
+
+// ─── Medical Records ───────────────────────
+async function rMT(){
+  const recs=await DB.getMedicalRecords(S.petId);
+  if(!recs.length){E.medList.innerHTML='';E.medEmp.classList.remove('hidden');return;} E.medEmp.classList.add('hidden');
+  recs.sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  E.medList.innerHTML=recs.map((r,i)=>{ let ph=''; if(r.photos&&r.photos.length)ph=`<div class="medical-card-photos">${r.photos.map(p=>`<div class="medical-card-photo"><img src="${p}" alt=""></div>`).join('')}</div>`;
+    return`<div class="medical-card" style="animation-delay:${i*50}ms"><div class="medical-card-header"><span class="medical-card-date">${r.date}</span></div>${r.hospital?`<div class="medical-card-hospital">${esc(r.hospital)}</div>`:''}${r.doctor?`<div class="medical-card-doctor">👨‍⚕️ ${esc(r.doctor)}</div>`:''}${r.symptoms?`<div class="medical-card-detail"><strong>症状：</strong>${esc(r.symptoms)}</div>`:''}${r.diagnosis?`<div class="medical-card-detail"><strong>诊断：</strong>${esc(r.diagnosis)}</div>`:''}${r.medication?`<div class="medical-card-detail"><strong>药物：</strong>${esc(r.medication)}</div>`:''}${r.notes?`<div class="medical-card-detail"><strong>备注：</strong>${esc(r.notes)}</div>`:''}${ph}<div class="medical-card-actions"><button class="btn btn-sm btn-s ed-med" data-id="${r.id}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 114 4L7.5 20.5 2 22l1.5-5.5Z"/></svg><span>编辑</span></button><button class="btn btn-sm btn-s del-med" data-id="${r.id}" style="color:var(--red)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg><span>删除</span></button></div></div>`;
+  }).join('');
+}
+function showAddMed(){ rMF(); E.mMTitle.textContent='添加医疗记录'; S.edMed=null;S.medPhotos=[];E.btnMDel.classList.add('hidden');rMTumbs();oM(E.mMed); }
+async function editMed(id){ const r=await DB.getMedicalRecord(id); if(!r)return; rMF();E.mMTitle.textContent='编辑医疗记录';S.edMed=id;S.medPhotos=r.photos||[];E.btnMDel.classList.remove('hidden');E.inpMDate.value=r.date||'';E.inpMHosp.value=r.hospital||'';E.inpMDoc.value=r.doctor||'';E.inpMSymp.value=r.symptoms||'';E.inpMDiag.value=r.diagnosis||'';E.inpMMed.value=r.medication||'';E.inpMNotes.value=r.notes||'';rMTumbs();oM(E.mMed); }
+function rMF(){ E.inpMDate.value=fDate(new Date());E.inpMHosp.value='';E.inpMDoc.value='';E.inpMSymp.value='';E.inpMDiag.value='';E.inpMMed.value='';E.inpMNotes.value='';E.inpMPhoto.value=''; }
+function rMTumbs(){ let h=''; S.medPhotos.forEach((p,i)=>{h+=`<div class="medical-photo-thumb"><img src="${p}" alt=""><div class="medical-photo-remove" data-idx="${i}">×</div></div>`;}); h+=`<div class="medical-photo-add" id="btn-add-med-photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg><span>添加照片</span></div>`; E.medPhotosC.innerHTML=h; }
+function addMPhotos(files){ Promise.all([...files].map(f=>compImg(f))).then(ps=>{S.medPhotos.push(...ps);rMTumbs();});E.inpMPhoto.value=''; }
+function rmMPhoto(i){ S.medPhotos.splice(i,1);rMTumbs(); }
+async function saveMed(){
+  const d={petId:S.petId,date:E.inpMDate.value,hospital:E.inpMHosp.value.trim(),doctor:E.inpMDoc.value.trim(),symptoms:E.inpMSymp.value.trim(),diagnosis:E.inpMDiag.value.trim(),medication:E.inpMMed.value.trim(),notes:E.inpMNotes.value.trim(),photos:[...S.medPhotos]};
+  if(!d.date){alert('请选择就医日期');return;}
+  if(S.edMed){d.id=S.edMed;await DB.updateMedicalRecord(d);}else await DB.addMedicalRecord(d);
+  cM(E.mMed);S.edMed=null;S.medPhotos=[];rMT(); achk('first_medical');
+}
+async function delMed(id){ if(!await cfm('确定删除这条医疗记录？'))return; await DB.deleteMedicalRecord(id);cM(E.mMed);rMT(); }
+
+// ─── Achievements ──────────────────────────
+async function achk(id){ if(await DB.isAchievementUnlocked(id))return; const c=ACH[id];if(!c)return; let e=false;
+  switch(id){ case'first_record':e=(await DB.count('dailyRecords'))>=1;break; case'pet_added':e=(await DB.getPets()).length>=1;break; case'first_medical':e=(await DB.count('medicalRecords'))>=1;break; }
+  if(e){await DB.unlockAchievement({id,unlockedAt:new Date().toISOString()});showToast(c);spawnCF();} }
+async function chkStreak(){ const today=fDate(new Date()); let s=0; for(let i=0;i<31;i++){const d=new Date();d.setDate(d.getDate()-i);const rs=await DB.getDailyRecords(S.petId,fDate(d));if(rs.length>0)s++;else break;} for(const[id,c]of Object.entries(ACH)){if(id.startsWith('daily_streak_')&&s>=c.t){if(!(await DB.isAchievementUnlocked(id))){await DB.unlockAchievement({id,unlockedAt:new Date().toISOString()});showToast(c);spawnCF();}break;}} }
+function showToast(c){ const el=document.createElement('div');el.className='achievement-toast';el.innerHTML=`<div class="achievement-icon">${c.e}</div><div class="achievement-info"><h4>${c.t}</h4><p>${c.d}</p></div>`;document.body.appendChild(el);setTimeout(()=>el.remove(),3000); }
+
+// ─── Whimsy ────────────────────────────────
+function spawnPop(type){ const btn=E.qAct.querySelector(`[data-type="${type}"]`);if(!btn)return; const p=document.createElement('span');p.className='pop-emoji';p.textContent=RT[type]?.e||'✨';p.style.left=`${Math.random()*40+30}%`;p.style.top='20%';btn.appendChild(p);setTimeout(()=>p.remove(),600); }
+function spawnCF(){ const em=['🎉','✨','🎊','🌟','💫','🐾','❤️']; for(let i=0;i<24;i++){setTimeout(()=>{const p=document.createElement('div');p.className='confetti-particle';p.textContent=em[Math.floor(Math.random()*em.length)];p.style.left=`${Math.random()*100}%`;p.style.top=`-${Math.random()*20+10}px`;p.style.animationDuration=`${Math.random()*1+1}s`;document.body.appendChild(p);setTimeout(()=>p.remove(),2000);},i*25);} }
+
+// ─── Image ──────────────────────────────────
+function viewImg(src){ E.imgV.src=src; oM(E.mImg); }
+function hPetPhoto(file){ compImg(file,400,0.6).then(u=>{E.ppPrev.innerHTML=`<img src="${u}" alt="">`;E.ppPrev.classList.add('has-photo');}); }
+
+// ─── Bind Events ───────────────────────────
+function bind(){
+  E.btnBack.addEventListener('click',goBack);
+  $$('.tab').forEach(t=>t.addEventListener('click',()=>swTab(t.dataset.tab)));
+  E.btnPrev.addEventListener('click',()=>{const d=new Date(S.date);d.setDate(d.getDate()-1);S.date=fDate(d);rDT();});
+  E.btnNext.addEventListener('click',()=>{const d=new Date(S.date);d.setDate(d.getDate()+1);if(fDate(d)>fDate(new Date()))return;S.date=fDate(d);rDT();});
+  E.btnToday.addEventListener('click',()=>{S.date=fDate(new Date());rDT();});
+  E.dDisp.addEventListener('click',()=>{S.date=fDate(new Date());rDT();});
+  E.qAct.addEventListener('click',e=>{const b=e.target.closest('.quick-btn');if(!b)return;const t=b.dataset.type;if(t){b.style.transform='scale(.88)';setTimeout(()=>b.style.transform='',150);addQR(t);}});
+  E.btnCalP.addEventListener('click',()=>{if(S.calM===0){S.calM=11;S.calY--;}else S.calM--;rCal();});
+  E.btnCalN.addEventListener('click',()=>{if(S.calM===11){S.calM=0;S.calY++;}else S.calM++;rCal();});
+  E.calG.addEventListener('click',e=>{const d=e.target.closest('.calendar-day');if(!d||d.classList.contains('other-month')||!d.dataset.date)return;const ds=d.dataset.date;
+    // If notes panel is showing for this date, navigate to detail
+    const np=document.getElementById('cal-day-notes'); if(np&&np.classList.contains('show')&&np.dataset.date===ds){goDate(ds);return;}
+    // Otherwise show notes panel
+    np.dataset.date=ds; showCalNotes(ds);
+  });
+  E.petList.addEventListener('click',e=>{const c=e.target.closest('.pet-card');if(c)nav('pet-detail',{petId:+c.dataset.pid});});
+  E.btnAdd.addEventListener('click',showAddPet);E.btnCal.addEventListener('click',()=>nav('calendar'));
+  E.btnEdit.addEventListener('click',()=>{if(S.petId)showEditPet(S.petId);});
+  $('#btn-empty-add').addEventListener('click',showAddPet);
+  E.btnPSave.addEventListener('click',savePet);E.btnPDel.addEventListener('click',deletePet);
+  E.ppPrev.addEventListener('click',()=>E.inpPPhoto.click());
+  E.inpPPhoto.addEventListener('change',e=>{if(e.target.files[0])hPetPhoto(e.target.files[0]);});
+  E.btnRSave.addEventListener('click',saveRec);E.btnRDel.addEventListener('click',delRec);
+  E.btnMSave.addEventListener('click',saveMed);E.btnMDel.addEventListener('click',()=>{if(S.edMed)delMed(S.edMed);});
+  E.inpMPhoto.addEventListener('change',e=>{if(e.target.files.length)addMPhotos(e.target.files);});
+  E.dRecs.addEventListener('click',e=>{const i=e.target.closest('.record-item');if(i)openRec(+i.dataset.rid);});
+  E.btnAddMed.addEventListener('click',showAddMed);
+  E.medList.addEventListener('click',e=>{const ed=e.target.closest('.ed-med');if(ed){editMed(+ed.dataset.id);return;}const dl=e.target.closest('.del-med');if(dl){delMed(+dl.dataset.id);return;}const ph=e.target.closest('.medical-card-photo');if(ph){viewImg(ph.querySelector('img')?.src);return;}});
+  E.medPhotosC.addEventListener('click',e=>{const rm=e.target.closest('.medical-photo-remove');if(rm){rmMPhoto(+rm.dataset.idx);return;}const ad=e.target.closest('#btn-add-med-photo');if(ad){E.inpMPhoto.click();return;}});
+  $$('.modal-close').forEach(b=>b.addEventListener('click',cAM));
+  $$('.modal-backdrop').forEach(b=>b.addEventListener('click',cAM));
+  E.mImg.querySelector('.image-close').addEventListener('click',()=>cM(E.mImg));
+  E.mImg.querySelector('.modal-backdrop').addEventListener('click',()=>cM(E.mImg));
+  E.btnCfc.addEventListener('click',()=>{cM(E.mCfm);if(S.confirmCb){S.confirmCb(false);S.confirmCb=null;}});
+  E.btnCfo.addEventListener('click',()=>{cM(E.mCfm);if(S.confirmCb){S.confirmCb(true);S.confirmCb=null;}});
+  // swipe back
+  let tsX=0; document.addEventListener('touchstart',e=>{tsX=e.touches[0].clientX;},{passive:true});
+  document.addEventListener('touchend',e=>{if(e.changedTouches[0].clientX-tsX>80&&S.view!=='home')goBack();});
+}
+
+// ─── Init ──────────────────────────────────
+async function init(){
+  try{await DB.ready;console.log('DB ready');}catch(e){console.error(e);alert('数据库初始化失败，请刷新重试。');return;}
+  bind();
+  await nav('home');
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+</body>
+</html>
